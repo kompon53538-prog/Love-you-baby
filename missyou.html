@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เค้าคิดถึงเทอง่ะ</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font Kanit -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+        }
+        /* Style for floating hearts animation */
+        .heart {
+            position: absolute;
+            color: #ff4b72;
+            animation: float 3s linear forwards;
+            pointer-events: none;
+        }
+        @keyframes float {
+            0% {
+                transform: translateY(0) scale(0.8) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1.3) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-pink-100 min-h-screen flex items-center justify-center p-4 overflow-hidden relative select-none">
+
+    <!-- Container Card -->
+    <div id="main-card" class="bg-white/80 backdrop-blur-md p-8 rounded-3xl shadow-2xl max-w-sm w-full text-center border-2 border-pink-200 transition-all duration-300 relative z-10">
+        
+        <!-- Animated Bear/Heart GIF or Icon -->
+        <div class="mb-6 flex justify-center">
+            <div class="relative">
+                <i class="fa-solid font-bold fa-heart text-pink-500 text-7xl animate-bounce"></i>
+                <i class="fa-solid fa-face-smile-wink text-white text-3xl absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></i>
+            </div>
+        </div>
+
+        <!-- Question Title -->
+        <h1 id="question-text" class="text-3xl font-bold text-gray-800 mb-8 drop-shadow-sm">
+            เค้าคิดถึงเทอง่ะ... 🥺💖
+        </h1>
+
+        <!-- Buttons Container -->
+        <div id="btn-group" class="flex flex-col gap-4 items-center justify-center min-h-[120px] relative">
+            
+            <!-- Yes Button (Target) -->
+            <button id="yes-btn" onclick="acceptLove()" class="w-full bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-semibold py-3.5 px-6 rounded-full shadow-lg hover:shadow-pink-300/50 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 text-lg flex items-center justify-center gap-2">
+                <i class="fa-solid fa-heart"></i> คิดถึงเหมือนกานน
+            </button>
+
+            <!-- No Button (Dodge Button) -->
+            <button id="no-btn" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-600 font-semibold py-3.5 px-6 rounded-full transition-all duration-100 text-lg">
+                อ่าหะ
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Success Modal/State -->
+    <div id="success-screen" class="hidden fixed inset-0 flex flex-col items-center justify-center bg-pink-500/90 backdrop-blur-md z-50 text-white p-6 text-center">
+        <div class="text-8xl mb-4 animate-bounce">
+            🥰✨
+        </div>
+        <h2 class="text-4xl font-bold mb-4 drop-shadow">เย้! เค้าก็รักและคิดถึงเธอที่สุดเลยนะ! ❤️</h2>
+        <p class="text-pink-100 text-xl mb-8">จุ๊บๆ น้าาา 😘</p>
+        <button onclick="resetApp()" class="bg-white text-pink-500 hover:bg-pink-50 font-bold py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105">
+            ส่งความรักอีกรอบ 🔄
+        </button>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('no-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const successScreen = document.getElementById('success-screen');
+
+        let dodgeCount = 0;
+
+        // Function to move the "อ่าหะ" button away
+        function dodgeButton() {
+            dodgeCount++;
+            
+            // Get screen boundaries
+            const padding = 20;
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            const maxX = window.innerWidth - btnWidth - padding;
+            const maxY = window.innerHeight - btnHeight - padding;
+
+            // Generate random positions
+            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+            // Change position style to fixed to float freely across full window
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+
+            // Make "คิดถึงเหมือนกานน" button grow slightly bigger to encourage clicking!
+            const currentScale = 1 + Math.min(dodgeCount * 0.05, 0.5);
+            yesBtn.style.transform = `scale(${currentScale})`;
+        }
+
+        // Mouse hover event for desktop
+        noBtn.addEventListener('mouseover', dodgeButton);
+        
+        // Touch start event for mobile devices
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            dodgeButton();
+        });
+
+        // Click fallback (just in case they somehow manage to click)
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            dodgeButton();
+        });
+
+        // Function when "คิดถึงเหมือนกานน" is clicked
+        function acceptLove() {
+            // Show hearts animation
+            createFloatingHearts();
+
+            // Show success popup after a brief delay
+            setTimeout(() => {
+                successScreen.classList.remove('hidden');
+            }, 600);
+        }
+
+        // Generate animated floating hearts
+        function createFloatingHearts() {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('i');
+                    heart.classList.add('fa-solid', 'fa-heart', 'heart');
+                    
+                    // Random positions and sizes
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.bottom = '-20px';
+                    heart.style.fontSize = (Math.random() * 30 + 15) + 'px';
+                    heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
+
+                    document.body.appendChild(heart);
+
+                    // Remove heart from DOM after animation completes
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 4000);
+                }, i * 100);
+            }
+        }
+
+        // Reset App function
+        function resetApp() {
+            successScreen.classList.add('hidden');
+            dodgeCount = 0;
+            noBtn.style.position = 'static';
+            yesBtn.style.transform = 'scale(1)';
+        }
+    </script>
+</body>
+</html>
+
+  
